@@ -1,0 +1,84 @@
+import pygame
+import sys
+import random
+
+pygame.init()
+
+# Screen setup
+width = 800
+height = 600
+screen = pygame.display.set_mode((width, height))
+pygame.display.set_caption("Cat vs Mouse")
+
+clock = pygame.time.Clock()
+
+# Colors
+WHITE = (255, 255, 255)
+GRAY = (150, 150, 150)
+BLACK = (0, 0, 0)
+
+# Mouse (player)
+mouse_size = 40
+mouse_x = 100
+mouse_y = 300
+mouse_speed = 5
+
+# Cat (enemy)
+cat_size = 50
+cat_x = random.randint(200, 700)
+cat_y = random.randint(100, 500)
+cat_speed = 3
+
+font = pygame.font.SysFont(None, 55)
+
+game_over = False
+
+while True:
+    clock.tick(60)
+    screen.fill(WHITE)
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+    if not game_over:
+        # Mouse movement
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_LEFT]:
+            mouse_x -= mouse_speed
+        if keys[pygame.K_RIGHT]:
+            mouse_x += mouse_speed
+        if keys[pygame.K_UP]:
+            mouse_y -= mouse_speed
+        if keys[pygame.K_DOWN]:
+            mouse_y += mouse_speed
+
+        # Cat chases mouse
+        if cat_x < mouse_x:
+            cat_x += cat_speed
+        if cat_x > mouse_x:
+            cat_x -= cat_speed
+        if cat_y < mouse_y:
+            cat_y += cat_speed
+        if cat_y > mouse_y:
+            cat_y -= cat_speed
+
+        # Collision detection
+        if (mouse_x < cat_x + cat_size and
+            mouse_x + mouse_size > cat_x and
+            mouse_y < cat_y + cat_size and
+            mouse_y + mouse_size > cat_y):
+            game_over = True
+
+    # Draw mouse
+    pygame.draw.rect(screen, GRAY, (mouse_x, mouse_y, mouse_size, mouse_size))
+
+    # Draw cat
+    pygame.draw.rect(screen, BLACK, (cat_x, cat_y, cat_size, cat_size))
+
+    if game_over:
+        text = font.render("GAME OVER!", True, (255, 0, 0))
+        screen.blit(text, (300, 250))
+
+    pygame.display.update()
